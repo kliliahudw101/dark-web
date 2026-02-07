@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dark Web Explorer | دليل الدارك نت</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #000;
+            color: #0f0;
+            font-family: 'Share Tech Mono', monospace;
+            overflow-x: hidden;
+        }
+        
+        /* Matrix Rain Canvas */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            animation: glitch-skew 1s infinite;
+        }
+        
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch::before {
+            animation: glitch-anim-1 2s infinite linear alternate-reverse;
+            color: #0ff;
+            z-index: -1;
+        }
+        
+        .glitch::after {
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+            color: #f0f;
+            z-index: -2;
+        }
+        
+        @keyframes glitch-anim-1 {
+            0% { clip-path: inset(20% 0 80% 0); transform: translate(-2px, 0); }
+            20% { clip-path: inset(60% 0 10% 0); transform: translate(2px, 0); }
+            40% { clip-path: inset(40% 0 50% 0); transform: translate(-2px, 0); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translate(2px, 0); }
+            80% { clip-path: inset(10% 0 70% 0); transform: translate(-2px, 0); }
+            100% { clip-path: inset(30% 0 20% 0); transform: translate(2px, 0); }
+        }
+        
+        @keyframes glitch-anim-2 {
+            0% { clip-path: inset(15% 0 85% 0); transform: translate(2px, 0); }
+            20% { clip-path: inset(65% 0 15% 0); transform: translate(-2px, 0); }
+            40% { clip-path: inset(45% 0 45% 0); transform: translate(2px, 0); }
+            60% { clip-path: inset(85% 0 10% 0); transform: translate(-2px, 0); }
+            80% { clip-path: inset(5% 0 75% 0); transform: translate(2px, 0); }
+            100% { clip-path: inset(35% 0 25% 0); transform: translate(-2px, 0); }
+        }
+        
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            10% { transform: skew(-2deg); }
+            20% { transform: skew(2deg); }
+            30% { transform: skew(0deg); }
+            100% { transform: skew(0deg); }
+        }
+        
+        /* Neon Glow */
+        .neon-text {
+            text-shadow: 0 0 10px #0f0, 0 0 20px #0f0, 0 0 30px #0f0;
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 10px #0f0, inset 0 0 10px #0f0;
+        }
+        
+        .neon-border-red {
+            box-shadow: 0 0 10px #f00, inset 0 0 10px #f00;
+            border-color: #f00;
+        }
+        
+        /* Knife Rain Animation */
+        .knife-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .knife {
+            position: absolute;
+            font-size: 24px;
+            animation: knife-fall linear forwards;
+            filter: drop-shadow(0 0 10px #0f0);
+        }
+        
+        @keyframes knife-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Card Styles */
+        .category-card {
+            background: rgba(0, 20, 0, 0.8);
+            border: 1px solid #0f0;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .category-card:hover::before {
+            left: 100%;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.5);
+        }
+        
+        /* Link Styles */
+        .link-item {
+            background: rgba(0, 10, 0, 0.9);
+            border-left: 3px solid #0f0;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .link-item:hover {
+            background: rgba(0, 40, 0, 0.9);
+            border-left-width: 6px;
+            padding-right: 20px;
+        }
+        
+        .link-item::after {
+            content: '>>';
+            position: absolute;
+            left: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .link-item:hover::after {
+            opacity: 1;
+            animation: blink 0.5s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        /* Copy Button */
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 5px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Share Tech Mono', monospace;
+        }
+        
+        .copy-btn:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 15px #0f0;
+        }
+        
+        .copy-btn.copied {
+            background: #0f0;
+            color: #000;
+            border-color: #0f0;
+        }
+        
+        /* Warning Box */
+        .warning-box {
+            border: 2px solid #f00;
+            background: rgba(50, 0, 0, 0.8);
+            animation: pulse-red 2s infinite;
+        }
+        
+        @keyframes pulse-red {
+            0%, 100% { box-shadow: 0 0 10px #f00; }
+            50% { box-shadow: 0 0 30px #f00, inset 0 0 20px rgba(255, 0, 0, 0.2); }
+        }
+        
+        /* Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.3;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #000;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #0f0;
+            border-radius: 5px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0a0;
+        }
+        
+        /* Terminal Cursor */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: #0f0;
+            animation: blink-cursor 1s infinite;
+            vertical-align: middle;
+        }
+        
+        @keyframes blink-cursor {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Binary Background */
+        .binary-bg {
+            position: absolute;
+            font-size: 12px;
+            color: rgba(0, 255, 0, 0.1);
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen relative">
+
+    <!-- Matrix Rain Canvas -->
+    <canvas id="matrix-canvas"></canvas>
+    
+    <!-- Scanlines Overlay -->
+    <div class="scanlines"></div>
+    
+    <!-- Knife Rain Container -->
+    <div id="knife-container" class="knife-container"></div>
+
+    <!-- Header -->
+    <header class="relative z-10 pt-10 pb-6 px-4 text-center">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-5xl md:text-7xl font-black mb-4 glitch neon-text" data-text="DARK WEB EXPLORER" style="font-family: 'Orbitron', sans-serif;">
+                DARK WEB EXPLORER
+            </h1>
+            <p class="text-xl md:text-2xl text-green-400 mb-2" style="font-family: 'Orbitron', sans-serif;">
+                دليلك الشامل لعمق الإنترنت المظلم
+            </p>
+            <div class="text-sm text-green-600 mt-4">
+                <span class="cursor"></span> جاري تحميل البيانات المشفرة...
+            </div>
+        </div>
+    </header>
+
+    <!-- Warning Section -->
+    <section class="relative z-10 px-4 mb-10 reveal">
+        <div class="max-w-4xl mx-auto warning-box p-6 rounded-lg">
+            <div class="flex items-center gap-4 mb-4">
+                <span class="text-4xl">⚠️</span>
+                <h2 class="text-2xl font-bold text-red-500" style="font-family: 'Orbitron', sans-serif;">تنبيه أمني هام</h2>
+            </div>
+            <p class="text-red-300 leading-relaxed">
+                المحتوى التالي يتعلق بشبكة Tor والدارك نت. استخدام هذه الروابط قد يكون غير قانوني في بعض الدول. 
+                هذا الدليل للأغراض التعليمية والبحثية فقط. نحن لا نتحمل مسؤولية أي استخدام غير قانوني.
+                <br><br>
+                <span class="text-yellow-400">تذكر:</span> الخصوصية حق، لكن الأمان مسؤولية.
+            </p>
+        </div>
+    </section>
+
+    <!-- Categories Grid -->
+    <main class="relative z-10 px-4 pb-20 max-w-7xl mx-auto">
+        
+        <!-- Search Engines -->
+        <div class="category-section mb-8 reveal" data-category="search">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('search')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🔍</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">محركات البحث غير الخاضعة للرقابة</h3>
+                            <p class="text-green-600 text-sm">Uncensored Search Engines</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="search-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Tordex</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://tordexu73joywapk2txdr54jed4imqledpcvcuf75qsas2gwdgksvnyd.onion/</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://tordexu73joywapk2txdr54jed4imqledpcvcuf75qsas2gwdgksvnyd.onion/', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden Wiki -->
+        <div class="category-section mb-8 reveal" data-category="wiki">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('wiki')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">📚</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">الويكي المخفية (المنتديات والأسواق)</h3>
+                            <p class="text-green-600 text-sm">Hidden Wiki - Forums & Markets</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="wiki-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">DeepML Wiki</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://deepmlzxkh7tpnuiv32nzzg6oxza4nvpd6b7ukujwxzgxj2f33johuqd.onion/</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://deepmlzxkh7tpnuiv32nzzg6oxza4nvpd6b7ukujwxzgxj2f33johuqd.onion/', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">TorList</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://torlisthsxo7h65pd2po7kevpzkk4wwf3czylz3izcmsx4jzwabbopyd.onion</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://torlisthsxo7h65pd2po7kevpzkk4wwf3czylz3izcmsx4jzwabbopyd.onion', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Dark Web Portal</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://darkwebp7lyr44rpgqdtevalty2pk5oqmc6m2cnicnix7itelt3lp3id.onion</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://darkwebp7lyr44rpgqdtevalty2pk5oqmc6m2cnicnix7itelt3lp3id.onion', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Tor Wiki</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://torwikijwqskahohtn35pyfde2uqmgrxgr2fru4mn4rer5muj445dxyd.onion/</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://torwikijwqskahohtn35pyfde2uqmgrxgr2fru4mn4rer5muj445dxyd.onion/', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hacking Forums -->
+        <div class="category-section mb-8 reveal" data-category="hacking">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('hacking')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">💻</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">منتديات التسريبات والاختراق</h3>
+                            <p class="text-green-600 text-sm">Hacking & Leaks Forums</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="hacking-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-red-500">
+                        <div class="flex-1">
+                            <div class="text-red-300 font-bold mb-1">DNA Forums</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://dna777fdlbcv24cx5ctdvydvfa277vgb6wd6w4ztem6cho3kqogi7bqd.onion</div>
+                            <div class="text-xs text-red-400 mt-1">⚠️ يحتوي على أدوات اختراق وتسريبات</div>
+                        </div>
+                        <button class="copy-btn rounded border-red-500 text-red-500 hover:bg-red-500" onclick="copyToClipboard('http://dna777fdlbcv24cx5ctdvydvfa277vgb6wd6w4ztem6cho3kqogi7bqd.onion', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Russian Forum</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://ru3cyqujepvyvca7gwbqg5pl76y7mqfmaftgi734uzhbpagzcxiwdxyd.onion/</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://ru3cyqujepvyvca7gwbqg5pl76y7mqfmaftgi734uzhbpagzcxiwdxyd.onion/', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Dark Forums (Clearnet)</div>
+                            <div class="text-green-500 text-sm break-all font-mono">https://darkforums.io/</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('https://darkforums.io/', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Hack Town</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://hacktowns3sba2xavxecm23aoocvzciaxirh3vekg2ovzdjgjxedfvqd.onion</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://hacktowns3sba2xavxecm23aoocvzciaxirh3vekg2ovzdjgjxedfvqd.onion', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Access Services -->
+        <div class="category-section mb-8 reveal" data-category="access">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('access')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🚪</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">خدمات الدخول السريع</h3>
+                            <p class="text-green-600 text-sm">Quick Access Services</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="access-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Deep Web Access</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://deepweb4wt3m4dhutpxpe7d7wxdftfdf4hhag4sizgon6th5lcefloid.onion</div>
+                            <div class="text-xs text-yellow-400 mt-1">🔓 دخول للمنتديات بضغطة زر</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('http://deepweb4wt3m4dhutpxpe7d7wxdftfdf4hhag4sizgon6th5lcefloid.onion', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Services -->
+        <div class="category-section mb-8 reveal" data-category="ai">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('ai')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🤖</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">ذكاء اصطناعي مجاني</h3>
+                            <p class="text-green-600 text-sm">Free AI Services</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="ai-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex-1">
+                            <div class="text-green-300 font-bold mb-1">Dark AI Chat</div>
+                            <div class="text-green-500 text-sm break-all font-mono">https://digdig2nugjpszzmqe5ep2bk7lqfpdlyrkojsx2j6kzalnrqtwedr3id.onion/#chat</div>
+                            <div class="text-xs text-blue-400 mt-1">🧠 بدون رقابة أو قيود</div>
+                        </div>
+                        <button class="copy-btn rounded" onclick="copyToClipboard('https://digdig2nugjpszzmqe5ep2bk7lqfpdlyrkojsx2j6kzalnrqtwedr3id.onion/#chat', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Markets -->
+        <div class="category-section mb-8 reveal" data-category="markets">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('markets')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🏴‍☠️</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">الأسواق والخدمات</h3>
+                            <p class="text-green-600 text-sm">Markets & Black Hat Services</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="markets-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-yellow-500">
+                        <div class="flex-1">
+                            <div class="text-yellow-300 font-bold mb-1">Silk Road (Copy)</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://silkr4lawr2zanmaqfbcpdtmybjmk2m6lu3iv5iw7jyivyz2cgt2xgid.onion</div>
+                            <div class="text-xs text-yellow-400 mt-1">⚠️ نسخة م模仿ية - الأصلي مغلق</div>
+                        </div>
+                        <button class="copy-btn rounded border-yellow-500 text-yellow-500 hover:bg-yellow-500 hover:text-black" onclick="copyToClipboard('http://silkr4lawr2zanmaqfbcpdtmybjmk2m6lu3iv5iw7jyivyz2cgt2xgid.onion', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-red-500">
+                        <div class="flex-1">
+                            <div class="text-red-300 font-bold mb-1">Black Hat Services</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://fysq4cybkac24f24uwa6yluvf7u6cpbnoy3kf36ogtm26gbc3kdydoid.onion/</div>
+                            <div class="text-xs text-red-400 mt-1">⚠️ خدمات القبعة السوداء</div>
+                        </div>
+                        <button class="copy-btn rounded border-red-500 text-red-500 hover:bg-red-500" onclick="copyToClipboard('http://fysq4cybkac24f24uwa6yluvf7u6cpbnoy3kf36ogtm26gbc3kdydoid.onion/', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Forums -->
+        <div class="category-section mb-8 reveal" data-category="chat">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('chat')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">💬</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">منتديات الدردشة والاستفسارات</h3>
+                            <p class="text-green-600 text-sm">Chat & Discussion Forums</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="chat-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-orange-500">
+                        <div class="flex-1">
+                            <div class="text-orange-300 font-bold mb-1">Unrestricted Chat</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://b7ehf7dabxevdsm5szkn2jecnliwzoxlsn4lijxqxikrlykbbsfrqfad.onion/</div>
+                            <div class="text-xs text-orange-400 mt-1">⚠️ استفسارات غير قانونية</div>
+                        </div>
+                        <button class="copy-btn rounded border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-black" onclick="copyToClipboard('http://b7ehf7dabxevdsm5szkn2jecnliwzoxlsn4lijxqxikrlykbbsfrqfad.onion/', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Examples Section -->
+        <div class="category-section mb-8 reveal" data-category="examples">
+            <div class="category-card rounded-lg p-6 cursor-pointer" onclick="toggleCategory('examples')">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-4">
+                        <span class="text-4xl">🔗</span>
+                        <div>
+                            <h3 class="text-2xl font-bold neon-text" style="font-family: 'Orbitron', sans-serif;">أمثلة على الخدمات المتاحة</h3>
+                            <p class="text-green-600 text-sm">Service Examples</p>
+                        </div>
+                    </div>
+                    <span class="toggle-icon text-3xl transition-transform duration-300">▼</span>
+                </div>
+                <div id="examples-links" class="links-container hidden space-y-3 mt-6">
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-purple-500">
+                        <div class="flex-1">
+                            <div class="text-purple-300 font-bold mb-1">Instagram Hacking Guide 2026</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://dna777fdlbcv24cx5ctdvydvfa277vgb6wd6w4ztem6cho3kqogi7bqd.onion/threads/hack-a-instagram-account-2026-⚡-latest-instagram-hack-methods⚡complete-guide.86485/#post-802041</div>
+                            <div class="text-xs text-purple-400 mt-1">📱 دليل اختراق إنستغرام</div>
+                        </div>
+                        <button class="copy-btn rounded border-purple-500 text-purple-500 hover:bg-purple-500 hover:text-black" onclick="copyToClipboard('http://dna777fdlbcv24cx5ctdvydvfa277vgb6wd6w4ztem6cho3kqogi7bqd.onion/threads/hack-a-instagram-account-2026-⚡-latest-instagram-hack-methods⚡complete-guide.86485/#post-802041', this)">نسخ الرابط</button>
+                    </div>
+                    <div class="link-item p-4 rounded flex flex-col md:flex-row justify-between items-start md:items-center gap-4 border-l-purple-500">
+                        <div class="flex-1">
+                            <div class="text-purple-300 font-bold mb-1">Deepfake Tools List</div>
+                            <div class="text-green-500 text-sm break-all font-mono">http://dna777fdlbcv24cx5ctdvydvfa277vgb6wd6w4ztem6cho3kqogi7bqd.onion/threads/list-of-deepfake-tools.10828/</div>
+                            <div class="text-xs text-purple-400 mt-1">🎭 أدوات التزييف العميق</div>
+                        </div>
+                        <button class="copy-btn rounded border-purple-500 text-purple-500 hover:bg-purple-500 hover:text-black" onclick="copyToClipboard('http://dna777fdlbcv24cx5ctdvydvfa277vgb6wd6w4ztem6cho3kqogi7bqd.onion/threads/list-of-deepfake-tools.10828/', this)">نسخ الرابط</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-green-900 bg-black bg-opacity-80 py-8 px-4 text-center">
+        <div class="max-w-4xl mx-auto">
+            <p class="text-green-600 text-sm mb-2" style="font-family: 'Orbitron', sans-serif;">
+                [ SYSTEM STATUS: OPERATIONAL ]
+            </p>
+            <p class="text-green-800 text-xs">
+                جميع الروابط تتطلب متصفح Tor للوصول إليها | Stay Anonymous | Stay Safe
+            </p>
+            <div class="mt-4 flex justify-center gap-4 text-xs text-green-700">
+                <span>🔒 Encrypted</span>
+                <span>👁️ Anonymous</span>
+                <span>🕵️ Private</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Matrix Rain Effect
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1;
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // Resize canvas on window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Knife Rain Effect
+        function createKnifeRain() {
+            const container = document.getElementById('knife-container');
+            container.style.display = 'block';
+            container.innerHTML = '';
+
+            const knives = ['🔪', '🗡️', '⚔️', '💣', '🔐', '🔓', '💻', '📡'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const knife = document.createElement('div');
+                    knife.className = 'knife';
+                    knife.textContent = knives[Math.floor(Math.random() * knives.length)];
+                    knife.style.left = Math.random() * 100 + '%';
+                    knife.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                    knife.style.animationDelay = Math.random() * 0.5 + 's';
+                    container.appendChild(knife);
+
+                    setTimeout(() => {
+                        knife.remove();
+                    }, 3000);
+                }, i * 50);
+            }
+
+            setTimeout(() => {
+                container.style.display = 'none';
+            }, 4000);
+        }
+
+        // Toggle Category with Knife Effect
+        function toggleCategory(category) {
+            // Create knife rain effect
+            createKnifeRain();
+
+            const linksContainer = document.getElementById(category + '-links');
+            const toggleIcon = document.querySelector(`[data-category="${category}"] .toggle-icon`);
+            const allContainers = document.querySelectorAll('.links-container');
+            const allIcons = document.querySelectorAll('.toggle-icon');
+
+            // Close all other containers
+            allContainers.forEach((container, index) => {
+                if (container.id !== category + '-links') {
+                    container.classList.add('hidden');
+                    allIcons[index].style.transform = 'rotate(0deg)';
+                }
+            });
+
+            // Toggle current container
+            setTimeout(() => {
+                if (linksContainer.classList.contains('hidden')) {
+                    linksContainer.classList.remove('hidden');
+                    toggleIcon.style.transform = 'rotate(180deg)';
+                    
+                    // Animate links appearing
+                    const links = linksContainer.querySelectorAll('.link-item');
+                    links.forEach((link, index) => {
+                        link.style.opacity = '0';
+                        link.style.transform = 'translateX(50px)';
+                        setTimeout(() => {
+                            link.style.transition = 'all 0.5s ease';
+                            link.style.opacity = '1';
+                            link.style.transform = 'translateX(0)';
+                        }, index * 100);
+                    });
+                } else {
+                    linksContainer.classList.add('hidden');
+                    toggleIcon.style.transform = 'rotate(0deg)';
+                }
+            }, 500);
+        }
+
+        // Copy to Clipboard
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = btn.textContent;
+                btn.textContent = 'تم النسخ!';
+                btn.classList.add('copied');
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            }).catch(err => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                btn.textContent = 'تم النسخ!';
+                setTimeout(() => {
+                    btn.textContent = 'نسخ الرابط';
+                }, 2000);
+            });
+        }
+
+        // Scroll Reveal Animation
+        function reveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            
+            reveals.forEach(element => {
+                const windowHeight = window.innerHeight;
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < windowHeight - elementVisible) {
+                    element.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', reveal);
+        reveal(); // Trigger once on load
+
+        // Random Glitch Effect on Title
+        setInterval(() => {
+            const title = document.querySelector('.glitch');
+            if (Math.random() > 0.9) {
+                title.style.animation = 'none';
+                setTimeout(() => {
+                    title.style.animation = '';
+                }, 100);
+            }
+        }, 3000);
+
+        // Add hover sound effect simulation (visual feedback)
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.borderColor = '#0f0';
+                this.style.boxShadow = '0 0 20px rgba(0, 255, 0, 0.8)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.borderColor = '';
+                this.style.boxShadow = '';
+            });
+        });
+
+        // Terminal typing effect for subtitle
+        const subtitle = document.querySelector('header p');
+        const originalText = subtitle.textContent;
+        subtitle.textContent = '';
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < originalText.length) {
+                subtitle.textContent += originalText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 50);
+            }
+        }
+
+        setTimeout(typeWriter, 1000);
+    </script>
+</body>
+</html>
